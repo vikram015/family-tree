@@ -119,6 +119,65 @@ export interface ProfessionSkill {
 }
 
 /** A person's career profile. Fields the viewer may not see come back null. */
+export interface BiodataRelative {
+  id: string;
+  name: string;
+  nameHindi?: string | null;
+  gender?: string | null;
+  dob?: string | null;
+  isAlive?: boolean | null;
+  /** Siblings only: has a current (not ended) spouse relation. */
+  isMarried?: boolean;
+}
+
+export interface BiodataData {
+  person: {
+    id: string;
+    name: string;
+    nameHindi?: string | null;
+    gender?: string | null;
+    dob?: string | null;
+    bloodGroup?: string | null;
+    isAlive?: boolean | null;
+    photoUrl?: string | null;
+    birthPlaceName?: string | null;
+    birthPlaceAddress?: string | null;
+    /** From the person's profile or their tree's sub-caste. */
+    gotra?: string | null;
+    casteName?: string | null;
+  };
+  parents: BiodataRelative[];
+  siblings: BiodataRelative[];
+  /** Oldest ancestor first, via the paternal line; excludes the person. */
+  lineage: { id: string; name: string; nameHindi?: string | null }[];
+  career: {
+    title?: string | null;
+    sector?: string | null;
+    organization?: string | null;
+    employmentMode?: string | null;
+    totalExperienceYears?: number | null;
+    highestDegree?: string | null;
+    university?: string | null;
+    workLocation?: string | null;
+  } | null;
+  customFields: Record<string, string>;
+  /** Mother, dadi (father's mother) and nani (mother's mother), with any recorded gotra. */
+  matriarchs: {
+    mother: BiodataMatriarch | null;
+    paternalGrandmother: BiodataMatriarch | null;
+    maternalGrandmother: BiodataMatriarch | null;
+  };
+}
+
+export interface BiodataMatriarch {
+  id: string;
+  name: string;
+  nameHindi?: string | null;
+  gotra: string | null;
+  /** True when the gotra was found up her father's line rather than on her own profile. */
+  gotraFromFamily?: boolean;
+}
+
 export interface ProfessionProfile {
   id: string;
   peopleId: string;
@@ -1505,6 +1564,14 @@ export const ApiService = {
       if (error?.status === 404 || /not found/i.test(error?.message || "")) return null;
       throw error;
     }
+  },
+
+  /**
+   * The data a marriage biodata is built from. Restricted server-side to the
+   * person, their tree's editors and superadmins; anyone else gets a 403.
+   */
+  async getBiodata(personId: string): Promise<BiodataData> {
+    return backendApi.get<BiodataData>(`/api/biodata/person/${personId}`);
   },
 
   /** Create or replace a person's profile, with its milestones and skills. */

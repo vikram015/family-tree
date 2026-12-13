@@ -61,6 +61,7 @@ import BusinessOutlinedIcon from "@mui/icons-material/BusinessOutlined";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 import PersonAddAlt1OutlinedIcon from "@mui/icons-material/PersonAddAlt1Outlined";
 import LockOpenOutlinedIcon from "@mui/icons-material/LockOpenOutlined";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
 import HourglassTopOutlinedIcon from "@mui/icons-material/HourglassTopOutlined";
 import { Relations } from "./Relations";
@@ -1384,6 +1385,22 @@ export const NodeDetails = memo(function NodeDetails({
                       >
                         Delete
                       </Button>
+                      {/* Marriage biodata: for a living person the viewer is allowed
+                          to manage (themselves, or a relative they edit). The
+                          server re-checks; this only decides whether to offer it. */}
+                      {node.isAlive !== false &&
+                        (canEditCurrentNode ||
+          isSuperAdminUser ||
+          node.id === userProfile?.peopleId) && (
+                          <Button
+                            variant="outlined"
+                            startIcon={<DescriptionOutlinedIcon />}
+                            component={RouterLink}
+                            to={`/biodata/${node.id}`}
+                          >
+                            Biodata
+                          </Button>
+                        )}
                       {/* Only show "Link & Replace" if the node belongs to the current tree (is local/placeholder)
                         AND is a spouse (has accumulated no parents in this tree, but has a spouse) */}
                       {(!treeId || node.treeId === treeId) &&

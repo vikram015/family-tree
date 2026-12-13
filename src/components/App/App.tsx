@@ -30,6 +30,7 @@ import { HomePage } from "../HomePage/HomePage";
 import { BusinessPage } from "../BusinessPage/BusinessPage";
 import { BusinessProfilePage } from "../BusinessProfilePage/BusinessProfilePage";
 import { ProfessionProfilePage } from "../ProfessionProfilePage/ProfessionProfilePage";
+import { BiodataPage } from "../BiodataPage/BiodataPage";
 import { FamousPage } from "../FamousPage/FamousPage";
 // Route is disabled but the import is kept so restoring Contact is a one-line change.
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -355,6 +356,14 @@ function AppContent() {
                   what a given viewer may see and returns 404 when the answer is
                   "nothing", so the route itself needs no guard. */}
               <Route path="/profession/:peopleId" element={<ProfessionProfilePage />} />
+              <Route
+                path="/biodata/:personId"
+                element={
+                  <RequireAuth>
+                    <BiodataPage />
+                  </RequireAuth>
+                }
+              />
               {/* A celebration is the one page built to be forwarded, so it
                   is unauthenticated by design. The server tiers the payload:
                   family get the lineage panels, everyone else gets the card,
