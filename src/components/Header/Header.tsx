@@ -464,6 +464,9 @@ export const Header: React.FC<HeaderProps> = ({ locked = false }) => {
           color: "#0f172a",
           borderBottom: "1px solid",
           borderColor: "divider",
+          // Android 15+ draws the app edge-to-edge under the status bar; keep
+          // the header content below the clock/battery icons.
+          pt: "env(safe-area-inset-top, 0px)",
         }}
       >
         <Toolbar>
@@ -509,6 +512,9 @@ export const Header: React.FC<HeaderProps> = ({ locked = false }) => {
           color: "#0f172a",
           borderBottom: "1px solid",
           borderColor: "divider",
+          // Android 15+ draws the app edge-to-edge under the status bar; keep
+          // the header content below the clock/battery icons.
+          pt: "env(safe-area-inset-top, 0px)",
         }}
       >
         <Toolbar sx={{ px: { xs: 2, md: 2.5 }, gap: 1 }}>
