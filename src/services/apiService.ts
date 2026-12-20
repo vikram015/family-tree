@@ -144,7 +144,20 @@ export interface BiodataData {
     birthPlaceAddress?: string | null;
     /** From the person's profile or their tree's sub-caste. */
     gotra?: string | null;
+    gotraHindi?: string | null;
     casteName?: string | null;
+    casteNameHindi?: string | null;
+    /** Has a current (not ended) spouse relation. */
+    isMarried?: boolean;
+    /** The tree's own location: the family's village, district and state. */
+    ancestralSeat?: {
+      village: string | null;
+      villageHindi?: string | null;
+      district: string | null;
+      districtHindi?: string | null;
+      state: string | null;
+      stateHindi?: string | null;
+    } | null;
   };
   parents: BiodataRelative[];
   siblings: BiodataRelative[];
@@ -174,6 +187,7 @@ export interface BiodataMatriarch {
   name: string;
   nameHindi?: string | null;
   gotra: string | null;
+  gotraHindi?: string | null;
   /** True when the gotra was found up her father's line rather than on her own profile. */
   gotraFromFamily?: boolean;
 }
