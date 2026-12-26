@@ -181,6 +181,12 @@ const parseDate = (value?: string | null): Date | null => {
   return Number.isNaN(d.getTime()) ? null : d;
 };
 
+/** A marriage biodata is not offered for anyone under 18. Unknown birth date: offered. */
+export function isMinor(dob?: string | null): boolean {
+  const age = ageFrom(dob);
+  return age !== null && age < 18;
+}
+
 export function ageFrom(value?: string | null): number | null {
   const d = parseDate(value);
   if (!d) return null;

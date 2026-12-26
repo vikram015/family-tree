@@ -65,6 +65,7 @@ import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
 import WorkOutlineOutlinedIcon from "@mui/icons-material/WorkOutlineOutlined";
 import SchemaOutlinedIcon from "@mui/icons-material/SchemaOutlined";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
+import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import { brand } from "../../theme/brand";
 import {
   CardHeading,
@@ -89,6 +90,7 @@ import {
 import dayjs from "dayjs";
 import { routerHistoryState } from "../hooks/useCloseOnBack";
 import { readableProfessionProfile } from "../../utils/professionProfile";
+import { isMinor } from "../BiodataPage/biodataI18n";
 import { SelfLinkConfirmDialog } from "../SelfLink/SelfLinkConfirmDialog";
 
 const ImageCropper = React.lazy(() => import("../ImageCropper/ImageCropper"));
@@ -957,6 +959,28 @@ export const ProfilePage: React.FC = () => {
                   </Link>
                 </Typography>
               )}
+            </ProfileCard>
+          </Grid>
+        )}
+
+        {/* Marriage biodata: only for the signed-in user's own linked profile. */}
+        {canManagePerson && effectivePersonId && linkedPersonDetails && linkedPersonDetails.isAlive !== false && !isMinor(linkedPersonDetails.dob) && (
+          <Grid size={{ xs: 12, md: 5 }}>
+            <ProfileCard>
+              <CardHeading
+                icon={<DescriptionOutlinedIcon />}
+                title="Marriage biodata"
+                subtitle="Built from your tree. Pick a template, then download a PDF or share on WhatsApp."
+              />
+              <Button
+                component={RouterLink}
+                to={`/biodata/${effectivePersonId}`}
+                variant="contained"
+                endIcon={<ChevronRightIcon />}
+                sx={{ textTransform: "none", fontWeight: 700, borderRadius: 3 }}
+              >
+                Create biodata
+              </Button>
             </ProfileCard>
           </Grid>
         )}

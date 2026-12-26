@@ -1,4 +1,5 @@
 import React, { memo, useCallback, useState, useEffect, useMemo, Suspense } from "react";
+import { isMinor } from "../BiodataPage/biodataI18n";
 import {
   Dialog,
   DialogTitle,
@@ -1389,6 +1390,7 @@ export const NodeDetails = memo(function NodeDetails({
                           to manage (themselves, or a relative they edit). The
                           server re-checks; this only decides whether to offer it. */}
                       {node.isAlive !== false &&
+                        !isMinor(node.dob) &&
                         (canEditCurrentNode ||
           isSuperAdminUser ||
           node.id === userProfile?.peopleId) && (
