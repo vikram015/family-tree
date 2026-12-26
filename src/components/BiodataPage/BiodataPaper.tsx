@@ -27,19 +27,32 @@ const headingSx = (t: PaperTemplate, hi: boolean) => {
   }
 };
 
-const Section: React.FC<{ title: string; rows: Row[]; hi: boolean; t: PaperTemplate }> = ({ title, rows, hi, t }) => {
+const Section: React.FC<{ title: string; rows: Row[]; hi: boolean; t: PaperTemplate; compact?: boolean }> = ({
+  title,
+  rows,
+  hi,
+  t,
+  compact,
+}) => {
   const visible = rows.filter(([, v]) => v && v.trim());
   if (visible.length === 0) return null;
   return (
     <Box sx={{ mb: 2.5 }}>
       <Typography sx={headingSx(t, hi)}>{title}</Typography>
-      {visible.map(([k, v]) => (
-        <Box key={k} sx={{ display: "flex", py: 0.4, px: 1.5, fontSize: 14 }}>
-          <Box sx={{ width: 190, flexShrink: 0, color: t.labelInk, fontWeight: 600 }}>{k}</Box>
-          <Box sx={{ width: 16, flexShrink: 0 }}>:</Box>
-          <Box sx={{ flex: 1, whiteSpace: "pre-line", color: t.ink }}>{v}</Box>
-        </Box>
-      ))}
+      {visible.map(([k, v]) =>
+        compact ? (
+          <Box key={k} sx={{ py: 0.75, px: 0.5 }}>
+            <Box sx={{ fontSize: 12.5, color: t.labelInk, fontWeight: 600 }}>{k}</Box>
+            <Box sx={{ fontSize: 16, whiteSpace: "pre-line", color: t.ink, overflowWrap: "anywhere" }}>{v}</Box>
+          </Box>
+        ) : (
+          <Box key={k} sx={{ display: "flex", py: 0.4, px: 1.5, fontSize: 14 }}>
+            <Box sx={{ width: 190, flexShrink: 0, color: t.labelInk, fontWeight: 600 }}>{k}</Box>
+            <Box sx={{ width: 16, flexShrink: 0 }}>:</Box>
+            <Box sx={{ flex: 1, whiteSpace: "pre-line", color: t.ink }}>{v}</Box>
+          </Box>
+        ),
+      )}
     </Box>
   );
 };
@@ -57,8 +70,10 @@ export const BiodataPaper = React.forwardRef<
     photoIsLocal: boolean;
     footerLinkRef?: React.Ref<HTMLAnchorElement>;
     template: PaperTemplate;
+    /** Phone-width layout for the on-screen preview. The PDF always uses the A4 layout. */
+    compact?: boolean;
   }
->(({ view, lang, photoSrc, photoIsLocal, footerLinkRef, template: t }, ref) => {
+>(({ view, lang, photoSrc, photoIsLocal, footerLinkRef, template: t, compact }, ref) => {
   const ACCENT = t.accent;
   const hi = lang === "hi";
   const L = (k: Parameters<typeof label>[1]) => label(lang, k);
@@ -71,8 +86,8 @@ export const BiodataPaper = React.forwardRef<
     <Box
       ref={ref}
       sx={{
-        width: PAPER_WIDTH,
-        minHeight: 1122,
+        width: compact ? "100%" : PAPER_WIDTH,
+        minHeight: compact ? 0 : 1122,
         display: "flex",
         flexDirection: "column",
         position: "relative",
@@ -81,7 +96,7 @@ export const BiodataPaper = React.forwardRef<
         zIndex: 0,
         overflow: "hidden",
         bgcolor: t.paperBg,
-        p: "40px 44px",
+        p: compact ? "24px 18px" : "40px 44px",
         boxSizing: "border-box",
         fontFamily: t.fontFamily,
         border: t.border === "none" ? "none" : `${t.border === "double" ? 3 : 2}px ${t.border} ${ACCENT}`,
@@ -98,8 +113,8 @@ export const BiodataPaper = React.forwardRef<
           position: "absolute",
           top: "50%",
           left: "50%",
-          width: 420,
-          height: 420,
+          width: compact ? 260 : 420,
+          height: compact ? 260 : 420,
           transform: "translate(-50%, -50%)",
           opacity: 0.07,
           zIndex: -1,
@@ -109,15 +124,15 @@ export const BiodataPaper = React.forwardRef<
       <Box sx={{ textAlign: "center", mb: 3 }}>
         {t.ornament && <Typography sx={{ fontSize: 13, color: ACCENT, letterSpacing: 3 }}>{t.ornament}</Typography>}
         <Typography
-          sx={{ fontSize: 26, fontWeight: 700, color: ACCENT, letterSpacing: hi ? 0 : 2, textTransform: hi ? "none" : "uppercase" }}
+          sx={{ fontSize: compact ? 22 : 26, fontWeight: 700, color: ACCENT, letterSpacing: hi ? 0 : 2, textTransform: hi ? "none" : "uppercase" }}
         >
           {L("title")}
         </Typography>
       </Box>
 
-      <Box sx={{ display: "flex", gap: 3, alignItems: "flex-start" }}>
+      <Box sx={{ display: "flex", flexDirection: compact ? "column" : "row", gap: compact ? 2 : 3, alignItems: compact ? "stretch" : "flex-start" }}>
         <Box sx={{ flex: 1 }}>
-          <Section title={L("personalDetails")} rows={firstRows} hi={hi} t={t} />
+          <Section title={L("personalDetails")} rows={firstRows} hi={hi} t={t} compact={compact} />
         </Box>
         {photoSrc && (
           <Box
@@ -132,19 +147,21 @@ export const BiodataPaper = React.forwardRef<
               border: `2px solid ${ACCENT}`,
               borderRadius: t.roundPhoto ? "50%" : 0,
               flexShrink: 0,
+              ...(compact ? { order: -1, alignSelf: "center", width: 130, height: t.roundPhoto ? 130 : 165 } : {}),
             }}
           />
         )}
       </Box>
 
       {rest.map((s) => (
-        <Section key={s.id} title={s.title} rows={s.rows} hi={hi} t={t} />
+        <Section key={s.id} title={s.title} rows={s.rows} hi={hi} t={t} compact={compact} />
       ))}
       {view.contact && (
         <Section
           title={L("contactHeading")}
           hi={hi}
           t={t}
+          compact={compact}
           rows={[
             [L("contactPerson"), view.contact.name],
             [L("phone"), view.contact.phone],
@@ -155,7 +172,7 @@ export const BiodataPaper = React.forwardRef<
 
       <Box sx={{ flex: 1 }} />
       <Box
-        sx={{ mt: 2, pt: 1.25, borderTop: `1px solid ${ACCENT}55`, textAlign: "center", fontSize: 12, color: t.labelInk }}
+        sx={{ mt: 2, pt: 1.25, borderTop: `1px solid ${ACCENT}55`, textAlign: "center", fontSize: compact ? 13 : 12, color: t.labelInk }}
       >
         {L("footer")} <b style={{ color: ACCENT }}>Kinvia</b> {L("footerTail")}{" "}
         <a ref={footerLinkRef} href={APP_URL} style={{ color: ACCENT, fontWeight: 700, textDecoration: "none" }}>

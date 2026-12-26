@@ -11,6 +11,7 @@ import {
   IconButton,
   ToggleButton,
   ToggleButtonGroup,
+  useMediaQuery,
   Typography,
 } from "@mui/material";
 import CloseIcon from "@mui/icons-material/Close";
@@ -112,6 +113,8 @@ export const BiodataPage: React.FC = () => {
   const [lang, setLang] = useState<Lang>(loadLang);
   const [templateId, setTemplateId] = useState<string>(loadTemplate);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // Wide screens show the preview beside the form instead of in a drawer.
+  const wide = useMediaQuery("(min-width:900px)");
   const [mode, setMode] = useState<"edit" | "preview">("edit");
   const [photoFailed, setPhotoFailed] = useState(false);
   const [busy, setBusy] = useState<"pdf" | "share" | null>(null);
@@ -329,6 +332,7 @@ export const BiodataPage: React.FC = () => {
   const hasPhoto = Boolean(photoSrc) && !photoFailed;
   const showPhoto = hasPhoto && !extras.noPhoto;
   const preview = mode === "preview";
+  const sideBySide = wide && !preview;
   const isCard = templateId === CARD_TEMPLATE_ID;
   // The PDF is always an A4 sheet; "Card" is the on-screen look only, so it exports as the default sheet.
   const sheet = templateById(isCard ? DEFAULT_TEMPLATE_ID : templateId);
@@ -341,15 +345,31 @@ export const BiodataPage: React.FC = () => {
       onPhotoError={() => setPhotoFailed(true)}
     />
   ) : (
-    <ScaledSheet>
-      <BiodataPaper
-        view={view}
-        lang={lang}
-        photoSrc={showPhoto ? photoSrc : ""}
-        photoIsLocal={Boolean(extras.photo)}
-        template={sheet}
-      />
-    </ScaledSheet>
+    wide ? (
+      // The A4 sheet, shrunk to fit: a faithful look at the PDF.
+      <ScaledSheet>
+        <BiodataPaper
+          view={view}
+          lang={lang}
+          photoSrc={showPhoto ? photoSrc : ""}
+          photoIsLocal={Boolean(extras.photo)}
+          template={sheet}
+        />
+      </ScaledSheet>
+    ) : (
+      // On a phone the A4 sheet would shrink to unreadable text, so show the same
+      // template laid out at phone width. The PDF is still the A4 sheet.
+      <Box sx={{ boxShadow: C.shadow, border: `1px solid ${C.border}` }}>
+        <BiodataPaper
+          compact
+          view={view}
+          lang={lang}
+          photoSrc={showPhoto ? photoSrc : ""}
+          photoIsLocal={Boolean(extras.photo)}
+          template={sheet}
+        />
+      </Box>
+    )
   );
   const actionButtons = (
     <>
@@ -401,7 +421,7 @@ export const BiodataPage: React.FC = () => {
   return (
     <Box sx={{ bgcolor: C.canvas, minHeight: "100%" }}>
       <PhotoCropDialog open={Boolean(cropSrc)} src={cropSrc} onCancel={() => setCropSrc(null)} onDone={onCropDone} />
-      {!preview && (
+      {!preview && !wide && (
         <>
           {/* A tab on the right edge of the screen that slides the live preview in. */}
           <Box
@@ -452,11 +472,19 @@ export const BiodataPage: React.FC = () => {
           </Drawer>
         </>
       )}
-      {(preview || drawerOpen) && offscreenPaper}
+      {(preview || drawerOpen || sideBySide) && offscreenPaper}
       <Helmet>
         <title>Biodata – {data.person.name}</title>
       </Helmet>
 
+      <Box
+        sx={
+          sideBySide
+            ? { display: "flex", alignItems: "flex-start", justifyContent: "center", gap: 4, maxWidth: 1240, mx: "auto", px: 3 }
+            : undefined
+        }
+      >
+      <Box sx={sideBySide ? { flex: "0 0 560px", minWidth: 0 } : undefined}>
       <Container maxWidth="sm" sx={{ pt: 1.5 }}>
         {/* Page controls, not a header: the app already has one above and a tab bar below. */}
         <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
@@ -512,6 +540,40 @@ export const BiodataPage: React.FC = () => {
           />
         )}
       </Container>
+
+      </Box>
+      {sideBySide && (
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            maxWidth: 640,
+            position: "sticky",
+            top: 16,
+            mt: 2,
+            maxHeight: "calc(100vh - 32px)",
+            display: "flex",
+            flexDirection: "column",
+            bgcolor: "#fff",
+            border: `1px solid ${C.border}`,
+            borderRadius: 4,
+            boxShadow: C.shadow,
+            overflow: "hidden",
+          }}
+        >
+          <Typography sx={{ fontWeight: 700, color: C.ink, px: 2, py: 1.5, borderBottom: `1px solid ${C.border}` }}>
+            Live preview
+          </Typography>
+          <Box sx={{ p: 2, overflowY: "auto", flex: 1, bgcolor: C.canvas }}>
+            <BiodataTemplatePicker value={templateId} onChange={chooseTemplate} />
+            {previewBody}
+          </Box>
+          <Box sx={{ display: "flex", gap: 1.5, p: 1.5, borderTop: `1px solid ${C.border}`, bgcolor: "#fff" }}>
+            {actionButtons}
+          </Box>
+        </Box>
+      )}
+      </Box>
 
       {preview && (
         <>
